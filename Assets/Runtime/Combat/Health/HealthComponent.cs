@@ -60,11 +60,24 @@ public class HealthComponent : MonoBehaviour
         
         CurrentHealth = Mathf.Min(CurrentHealth, maxHealth);
         
-        Debug.Log($"Heal: {amount} | HP: {CurrentHealth}/{maxHealth}");
-        
         OnHealthChanged?.Invoke(CurrentHealth);
     }
     
+    public void SetMaximum(int maximum)
+    {
+        int previous = maxHealth;
+        maxHealth = Mathf.Max(1, maximum);
+        if (!IsDead)
+            CurrentHealth = Mathf.Clamp(CurrentHealth + maxHealth - previous, 1f, maxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth);
+    }
+
+    public void Restore(float value)
+    {
+        CurrentHealth = Mathf.Min(value > 0f ? value : 1f, maxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth);
+    }
+
     private void Die()
     {
         OnDeath?.Invoke();

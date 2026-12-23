@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c750dc2364a49ab8a7cb0dd7b4d9ee1, type: 3}
+  m_Name: enemy-Toxic
+  m_EditorClassIdentifier: Assembly-CSharp::Evolvir.EnemyDefinition
+  displayName: Spore Carrier
+  behavior: 3
+  health: 74
+  defense: 0
+  speed: 2.85
+  sight: 10
+  leash: 20
+  reach: 2.45
+  damage: 24
+  windup: 0.75
+  cooldown: 1.6
+  color: {r: 0.38, g: 0.65, b: 0.22, a: 1}
+  genome: {fileID: 11400000, guid: 70ac36dfab690634a8956301ae625886, type: 2}
+  cells: 12

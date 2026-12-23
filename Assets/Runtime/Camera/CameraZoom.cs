@@ -12,6 +12,17 @@ public class CameraZoom : MonoBehaviour
     [SerializeField] private PlayerInputHandler inputHandler;
     
     private CameraController cameraController;
+
+    public static readonly Vector3 ExpeditionOffset = new(0f, 5.6f, -11.2f);
+    public static readonly Quaternion ExpeditionAngle = Quaternion.Euler(23f, 0f, 0f);
+
+    public void UseExpeditionFraming()
+    {
+        mainCamera.transform.localPosition = ExpeditionOffset;
+        mainCamera.transform.localRotation = ExpeditionAngle;
+        zoomDirection = ExpeditionOffset.normalized;
+        currentDistance = targetDistance = ExpeditionOffset.magnitude;
+    }
     
     private Vector3 zoomDirection;
     private float currentDistance;

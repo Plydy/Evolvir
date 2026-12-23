@@ -6,6 +6,27 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/WasteBasin.unity
+    guid: 9f9e220ee1f69944a88e583cbd1b79ac
+  - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/Azyl.unity
+    guid: 3154ecf888d5d904cb0d6e1bd859508d
+  - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/Foundry.unity
+    guid: c2d751a702875ad45a109306028267af
+  - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/SporeFlats.unity
+    guid: 1545a0a5fe6f716449b311245c596a50
+  - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/NowaKolonia.unity
+    guid: 56fd19908e9798641b00daa95f52d562
+  - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/AbandonedLab.unity
+    guid: fdffe0c6170d4b54e82141c8887dc8dc
+  - enabled: 1
+    path: Assets/Scenes/ExpeditionZones/ReactorVault.unity
+    guid: d71e88b837106f74b84508f503089f81
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:

@@ -11,6 +11,11 @@ public class PlayerController : MonoBehaviour
     
     private CharacterController controller;
     private HealthComponent health;
+    private float fallSpeed;
+
+    public float SpeedMultiplier { get; set; } = 1f;
+
+    public void ResetFallSpeed() => fallSpeed = 0f;
     
     [SerializeField] private PlayerInputHandler inputHandler;
     [SerializeField] private CameraController cameraController;
@@ -30,12 +35,14 @@ public class PlayerController : MonoBehaviour
     
     private void OnEnable()
     {
-        health.OnDeath += HandleDeath;
+        if (health != null)
+            health.OnDeath += HandleDeath;
     }
 
     private void OnDisable()
     {
-        health.OnDeath -= HandleDeath;
+        if (health != null)
+            health.OnDeath -= HandleDeath;
     }
 
     private void HandleDeath()
@@ -48,7 +55,7 @@ public class PlayerController : MonoBehaviour
         if (!CanMove)
             return;
         
-        if (inputHandler == null)
+        if (inputHandler == null || cameraController == null || cameraController.Pivot == null)
             return;
         
         Vector2 moveInput = inputHandler.Move;
@@ -74,6 +81,9 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
         
-        controller.Move(direction * moveSpeed * Time.deltaTime);
+        fallSpeed = controller.isGrounded ? -2f : Mathf.Max(-35f, fallSpeed + Physics.gravity.y * Time.deltaTime);
+        Vector3 velocity = Vector3.ClampMagnitude(direction, 1f) * (moveSpeed * SpeedMultiplier);
+        velocity.y = fallSpeed;
+        controller.Move(velocity * Time.deltaTime);
     }
 }

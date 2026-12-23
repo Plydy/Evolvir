@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b1a8a667b1646fd9eb999128020909b, type: 3}
+  m_Name: iron-carapace
+  m_EditorClassIdentifier: Assembly-CSharp::Evolvir.MutationDefinition
+  id: iron-carapace
+  displayName: Iron Carapace
+  description: "+28% physical defense and +12 HP. Movement \u221218%. Conflicts with
+    Spring Tendons."
+  slot: 2
+  price: 14
+  health: 12
+  melee: 0
+  defense: 0.28
+  movement: -0.18
+  regeneration: 0
+  toxinResistance: 0
+  radiationResistance: 0
+  ability: 0
+  incompatibleIds:
+  - spring-tendons
+  development:
+    strength: 3
+    mobility: 0
+    utility: 0
+  visualColor: {r: 0.79, g: 0.63, b: 0.36, a: 1}

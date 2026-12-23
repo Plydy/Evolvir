@@ -16,15 +16,31 @@ public class PlayerDash : MonoBehaviour
     private CharacterController controller;
     private PlayerController playerController;
     private HealthComponent health;
+    private Evolvir.PlayerStamina stamina;
+
+    public bool IsDashing => isDashing;
+
+    public void BindStamina(Evolvir.PlayerStamina source) => stamina = source;
     
     private bool isDashing;
     private bool canDash = true;
+
+    public bool AbilityUnlocked { get; set; } = true;
+
+    public void ResetAfterRestore()
+    {
+        StopAllCoroutines();
+        isDashing = false;
+        canDash = true;
+        playerController.CanMove = true;
+    }
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         playerController = GetComponent<PlayerController>();
         health = GetComponent<HealthComponent>();
+        stamina = GetComponent<Evolvir.PlayerStamina>();
         canDash = true;
         
         if (inputHandler == null)
@@ -52,13 +68,10 @@ public class PlayerDash : MonoBehaviour
 
     private void Dash()
     {
-        if (health.IsDead)
+        if (health.IsDead || !AbilityUnlocked || Time.timeScale == 0f || cameraController == null || cameraController.Pivot == null)
             return;
         
-        if (inputHandler.Move == Vector2.zero)
-            return;
-        
-        if (!canDash || isDashing)
+        if (!canDash || isDashing || (stamina != null && !stamina.TryDash()))
             return;
         
         StartCoroutine(DashRoutine());
@@ -71,7 +84,11 @@ public class PlayerDash : MonoBehaviour
         
         playerController.CanMove = false;
 
-        Vector3 dashDirection = transform.forward;
+        Transform pivot = cameraController.Pivot;
+        Vector2 move = inputHandler.Move;
+        Vector3 direction = move.sqrMagnitude >= 0.04f ? pivot.forward * move.y + pivot.right * move.x : transform.forward;
+        Vector3 dashDirection = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+        transform.rotation = Quaternion.LookRotation(dashDirection);
 
         float dashDuration = dashDistance / dashSpeed;
         
@@ -79,9 +96,9 @@ public class PlayerDash : MonoBehaviour
 
         while (elapsedTime < dashDuration)
         {
-            controller.Move(dashDirection * dashSpeed * Time.deltaTime);
-            
-            elapsedTime += Time.deltaTime;
+            float step = Mathf.Min(dashDuration - elapsedTime, Time.deltaTime);
+            controller.Move(dashDirection * (dashSpeed * step));
+            elapsedTime += step;
 
             yield return null;
         }

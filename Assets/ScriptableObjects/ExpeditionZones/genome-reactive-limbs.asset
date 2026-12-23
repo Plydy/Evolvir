@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bec7b1258db141c096f2590b53b02c58, type: 3}
+  m_Name: genome-reactive-limbs
+  m_EditorClassIdentifier: Assembly-CSharp::Evolvir.GenomeDefinition
+  id: reactive-limbs
+  displayName: Reactive Limbs Genome
+  origin: Absorbed directly from the waste basin miniboss.
+  rarity: 0
+  mutations:
+  - {fileID: 11400000, guid: f3785642cecb3b24d9adc92af33d73d5, type: 2}
+  fragmentSource: 
+  fragments: 0
+  bindingTissue: 0
+  craftCells: 0
