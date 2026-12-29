@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b1a8a667b1646fd9eb999128020909b, type: 3}
+  m_Name: crawler-hide
+  m_EditorClassIdentifier: Assembly-CSharp::Evolvir.MutationDefinition
+  id: crawler-hide
+  displayName: Crawler Hide
+  description: Thicker tissue adds 22 HP and absorbs 15% physical damage.
+  slot: 0
+  price: 7
+  health: 22
+  melee: 0
+  defense: 0.15
+  movement: 0
+  regeneration: 0
+  toxinResistance: 0
+  radiationResistance: 0
+  ability: 0
+  incompatibleIds: []
+  development:
+    strength: 2
+    mobility: 0
+    utility: 0
+  visualColor: {r: 0.91, g: 0.48, b: 0.2, a: 1}

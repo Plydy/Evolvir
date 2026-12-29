@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bec7b1258db141c096f2590b53b02c58, type: 3}
+  m_Name: genome-crawler
+  m_EditorClassIdentifier: Assembly-CSharp::Evolvir.GenomeDefinition
+  id: crawler
+  displayName: Waste Crawler Genome
+  origin: Fast-growing tissue from the waste basin.
+  rarity: 0
+  mutations:
+  - {fileID: 11400000, guid: 90273807c9634014fba75b25221164cc, type: 2}
+  fragmentSource: 
+  fragments: 3
+  bindingTissue: 1
+  craftCells: 0
