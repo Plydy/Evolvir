@@ -89,6 +89,8 @@ namespace Evolvir
             ["Continue"] = "Kontynuuj",
             ["WASD to move  •  right mouse drag to orbit  •  scroll to zoom"] = "WASD — ruch  •  prawy przycisk myszy — obrót kamery  •  kółko — przybliżenie",
             ["F or left click to strike  •  E to interact"] = "F lub lewy przycisk myszy — atak  •  E — interakcja",
+            ["Quit game"] = "Wyjdź z gry",
+            ["Save and quit"] = "Zapisz i wyjdź z gry",
             ["Resume"] = "Wznów",
             ["Save progress"] = "Zapisz postęp",
             ["Touch controls"] = "Sterowanie dotykowe",

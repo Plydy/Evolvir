@@ -43,6 +43,62 @@ namespace Evolvir
             Screen.SetResolution(size.x, size.y, full ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         }
 
+        const string FpsKey = Prefix + "FPS";
+        RectTransform fpsPanel;
+        Text fpsText;
+        bool showFps, sampling;
+        int frames, totalFrames;
+        double seconds, totalSeconds;
+
+        void BuildFps()
+        {
+            fpsPanel = Box(gameplay, "Frame rate", Background);
+            Place(fpsPanel, 0, 1, 157, -129, 282, 29);
+            fpsPanel.GetComponent<Image>().raycastTarget = false;
+            fpsText = Type(fpsPanel, "", 16, Teal, TextAnchor.MiddleCenter);
+            fpsText.raycastTarget = false;
+            Stretch(fpsText.rectTransform);
+            SetFps(PlayerPrefs.GetInt(FpsKey) == 1);
+        }
+
+        void SetFps(bool enabled)
+        {
+            showFps = enabled;
+            fpsPanel.gameObject.SetActive(enabled);
+            noticePlate.anchoredPosition = new Vector2(157, enabled ? -202 : -169);
+            sampling = false;
+            frames = totalFrames = 0;
+            seconds = totalSeconds = 0;
+            fpsText.text = "FPS ...";
+        }
+
+        void OnApplicationPause(bool paused) => sampling = false;
+        void OnApplicationFocus(bool focused) => sampling = false;
+
+        void MeasureFps()
+        {
+            if (!showFps) return;
+            if (page != ExpeditionPage.None || session.Progress == null || !Application.isFocused)
+            {
+                sampling = false;
+                return;
+            }
+            if (!sampling)
+            {
+                sampling = true;
+                return;
+            }
+            frames++;
+            seconds += Time.unscaledDeltaTime;
+            if (seconds < 1) return;
+            totalFrames += frames;
+            totalSeconds += seconds;
+            string avg = Language == "pl" ? "\u015arednia" : "Avg";
+            fpsText.text = $"FPS {frames/seconds:F0}   {avg} {totalFrames/totalSeconds:F1}   {totalSeconds:F0} s";
+            frames = 0;
+            seconds = 0;
+        }
+
         void Settings()
         {
             bool pl = Language == "pl";
@@ -59,6 +115,12 @@ namespace Evolvir
                 if (!Application.isMobilePlatform && PlayerPrefs.HasKey(Sync))
                     QualitySettings.vSyncCount = PlayerPrefs.GetInt(Sync);
             });
+            Stepper(pl ? "Licznik FPS" : "FPS counter",
+                () => showFps ? (pl ? "W\u0142." : "On") : (pl ? "Wy\u0142." : "Off"), _ =>
+                {
+                    SetFps(!showFps);
+                    PlayerPrefs.SetInt(FpsKey, showFps ? 1 : 0);
+                });
             if (Application.isMobilePlatform) return;
             Stepper("VSync", () => QualitySettings.vSyncCount > 0 ? (pl ? "Wł." : "On") : (pl ? "Wył." : "Off"), _ =>
             {

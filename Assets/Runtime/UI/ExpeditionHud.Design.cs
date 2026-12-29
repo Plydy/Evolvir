@@ -83,7 +83,7 @@ namespace Evolvir
             {
                 bool main=index==0;
                 var row=Button(titleStage,text,action,false);
-                Place(row,0,.5f,270,-46-72*index,405,59);
+                Place(row,0,.5f,270,-42-57*index,405,49);
                 row.GetComponent<Image>().color=main?Teal:Panel;
                 Edge(row,main?TextColor:Rule,4);
                 var caption=Type(row,text,22,main?Ink:TextColor);
@@ -95,8 +95,9 @@ namespace Evolvir
             if(HasCheckpoint) Entry("Continue",()=>session.StartRun(true));
             Entry("Begin expedition",()=>session.StartRun(false));
             Entry("Settings",OpenSettings);
+            Entry("Quit game",QuitGame);
             if(!HasCheckpoint && !Application.isMobilePlatform)
-                Caption(pl?"WASD   Ruch       F   Atak       E   Interakcja":"WASD   Move       F   Strike       E   Interact",68,-192,17,Muted);
+                Caption(pl?"WASD   Ruch       F   Atak       E   Interakcja":"WASD   Move       F   Strike       E   Interact",68,-201,17,Muted);
 
             var portrait=Rect(titleStage,"Specimen");
             Place(portrait,.5f,.5f,282,13,514,514);
@@ -114,7 +115,7 @@ namespace Evolvir
             if(!string.IsNullOrEmpty(session.Notice) && Time.unscaledTime<session.NoticeEnds)
             {
                 var note=Label(titleStage,session.Notice,17,TextAnchor.MiddleLeft);
-                Place(note.rectTransform,0,.5f,327,-244,518,48);
+                Place(note.rectTransform,0,.5f,327,-254,518,36);
             }
         }
 
@@ -205,9 +206,11 @@ namespace Evolvir
             ability=Label(commandPlate,"",16,TextAnchor.MiddleCenter);
             Stretch(ability.rectTransform);
             ability.resizeTextForBestFit=true;ability.resizeTextMaxSize=16;ability.resizeTextMinSize=12;
+            desktopShortcuts = Rect(gameplay,"Keyboard shortcuts");
+            Stretch(desktopShortcuts);
             void Shortcut(string key,string label,int index,ExpeditionPage destination)
             {
-                var control=Button(gameplay,label,()=>Open(destination),false);
+                var control=Button(desktopShortcuts,label,()=>Open(destination),false);
                 Place(control,1,1,-90,-36-46*index,148,41);
                 var badge=Type(control,key,15,Teal,TextAnchor.MiddleCenter);
                 Place(badge.rectTransform,0,.5f,23,0,40,36);

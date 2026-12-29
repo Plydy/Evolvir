@@ -3,6 +3,9 @@ using UnityEngine.InputSystem;
 
 public class PlayerInputHandler : MonoBehaviour
 {
+    // Detect the running player, not the editor's selected build target.
+    public static bool TouchOnly => Application.platform == RuntimePlatform.Android;
+
     private Vector2 desktopMove;
     private Vector2 touchMove;
     private float touchYaw;
@@ -22,6 +25,9 @@ public class PlayerInputHandler : MonoBehaviour
     
     private void Awake()
     {
+        if (TouchOnly)
+            return;
+
         input = new PlayerInputActions();
         
         BindInputActions();
@@ -100,12 +106,12 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void OnEnable()
     {
-        input.Enable();
+        input?.Enable();
     }
 
     private void OnDisable()
     {
-        input.Disable();
+        input?.Disable();
         touchSprint = false;
         desktopSprint = false;
         touchMove = Vector2.zero;

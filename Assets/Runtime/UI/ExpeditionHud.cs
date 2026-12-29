@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static Evolvir.ExpeditionText;
 
@@ -28,8 +30,6 @@ namespace Evolvir
         private RectTransform content;
         private RectTransform healthFill;
         private RectTransform staminaFill;
-        private RectTransform dashButton;
-        private RectTransform sprintButton;
         private GenomeDefinition recipe;
         private ContractDefinition selectedContract;
         private float previousMax;
@@ -49,6 +49,14 @@ namespace Evolvir
 
         public void Initialize(ExpeditionSession game, bool checkpoint)
         {
+            if (PlayerInputHandler.TouchOnly)
+            {
+                // UI actions are separate from gameplay. Keep multi-touch Point and Click
+                // bindings, and suppress the wildcard Submit/Cancel navigation bindings.
+                var module = FindAnyObjectByType<InputSystemUIInputModule>();
+                module.actionsAsset.FindActionMap("UI", true).bindingMask = InputBinding.MaskByGroup("Touch");
+                module.GetComponent<EventSystem>().sendNavigationEvents = false;
+            }
             session = game;
             HasCheckpoint = checkpoint;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -87,34 +95,14 @@ namespace Evolvir
             cameraPad.GetComponent<Image>().raycastTarget = true;
             cameraPad.gameObject.AddComponent<ExpeditionTouch>().input = session.input;
 
-            var joystick = Box(touch, "Move joystick", new Color(0.08f, 0.23f, 0.22f, 0.82f));
-            Place(joystick, 0, 0, 110, 110, 146, 146);
-            joystick.GetComponent<Image>().raycastTarget = true;
-            var thumb = Box(joystick, "Thumb", Teal);
-            Place(thumb, 0.5f, 0.5f, 0, 0, 55, 55);
-            var drag = joystick.gameObject.AddComponent<ExpeditionTouch>();
-            drag.input = session.input;
-            drag.thumb = thumb;
-
-            Place(Button(touch, "Strike", () => session.Attack()), 1, 0, -83, 100, 134, 58);
-            dashButton = Button(touch, "Dash", session.input.RequestDash);
-            Place(dashButton, 1, 0, -220, 100, 112, 58);
-            sprintButton = Box(touch, "Sprint", Panel);
-            sprintButton.GetComponent<Image>().raycastTarget = true;
-            Stretch(Label(sprintButton, "Hold sprint", 18, TextAnchor.MiddleCenter).rectTransform);
-            sprintButton.gameObject.AddComponent<ExpeditionSprintButton>().input = session.input;
-            Place(sprintButton, 1, 0, -337, 100, 108, 58);
-            Place(Button(touch, "Interact", () => session.Interact()), 1, 0, -83, 164, 134, 54);
-            Place(Button(touch, "Patch", () => session.UsePatch()), 1, 0, -220, 164, 112, 54);
-            Place(Button(touch, "Spit", () => session.UseAbility(MutationAbility.Spit)), 1, 0, -83, 227, 134, 49);
-            Place(Button(touch, "Surge", () => session.UseAbility(MutationAbility.Surge)), 1, 0, -220, 227, 112, 49);
-            Place(Button(touch, "Scan", () => session.UseAbility(MutationAbility.Scan)), 1, 0, -340, 227, 112, 49);
-
+            BuildTouchControls();
             FieldPanel();
+            BuildFps();
         }
 
         private void LateUpdate()
         {
+            MeasureFps();
             var currentSafe = Screen.safeArea;
             if (currentSafe != safeRect && Screen.width > 0 && Screen.height > 0)
             {
@@ -129,12 +117,10 @@ namespace Evolvir
             if (page != ExpeditionPage.None || session.Progress == null)
                 return;
 
-            touchVisible = forceTouch || Application.isMobilePlatform || Touchscreen.current != null;
+            touchVisible = PlayerInputHandler.TouchOnly || forceTouch || Application.isMobilePlatform || Touchscreen.current != null;
             touch.gameObject.SetActive(touchVisible);
             Fill(healthFill, session.Health.CurrentHealth / session.Health.MaxHealth);
             bool traversal = session.Progress.HasTraversal;
-            dashButton.gameObject.SetActive(traversal);
-            sprintButton.gameObject.SetActive(traversal);
             Fill(staminaFill, session.Stamina / PlayerStamina.Maximum);
             int hp = Mathf.CeilToInt(session.Health.CurrentHealth);
             if (previousHealth != hp || previousMax != session.Health.MaxHealth)
@@ -152,13 +138,14 @@ namespace Evolvir
             var focus = session.FocusEnemy;
             enemy.text = focus == null ? "" : $"{Tr(focus.Definition.displayName)}   {Mathf.CeilToInt(focus.HealthFraction * 100)}%";
             string action = session.InteractionLabel;
+            RefreshTouchControls(traversal, action.Length > 0);
             hint.text = action.Length == 0 ? "" : (touchVisible ? Tr("Interact  •  ") : "E  •  ") + action;
             notice.text = Time.unscaledTime < session.NoticeEnds ? session.Notice : "";
             enemyPlate.gameObject.SetActive(focus != null);
             noticePlate.gameObject.SetActive(notice.text.Length > 0);
             hintPlate.gameObject.SetActive(action.Length > 0);
             commandPlate.gameObject.SetActive(!touchVisible);
-            hintPlate.anchoredPosition = new Vector2(0, touchVisible ? 278 : 90);
+            hintPlate.anchoredPosition = new Vector2(0, touchVisible ? 235 : 90);
             string movement = traversal ? Tr("   Space Dash   Shift Sprint") : "";
             ability.text = touchVisible ? "" : Fmt($"F Strike   E Interact{movement}   H Patch   Q / 1–3 {session.AbilityLabel}");
         }
@@ -319,9 +306,24 @@ namespace Evolvir
             Row("Resume", "", Close);
             Row("Save progress", "", () => { session.Save(); Render(); });
             Row("Settings", "", OpenSettings);
-            Row("Touch controls", forceTouch ? "Preview enabled" : "Show a desktop preview",
-                () => { forceTouch = !forceTouch; Render(); });
+            if (!PlayerInputHandler.TouchOnly)
+                Row("Touch controls", forceTouch ? "Preview enabled" : "Show a desktop preview",
+                    () => { forceTouch = !forceTouch; Render(); });
             Row("Return to title", "", () => Open(ExpeditionPage.Title));
+            Row("Save and quit", "", () =>
+            {
+                if (session.Save()) QuitGame();
+                else Render();
+            });
+        }
+
+        private static void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         private void OpenSettings()

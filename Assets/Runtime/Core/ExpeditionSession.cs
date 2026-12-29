@@ -206,14 +206,14 @@ namespace Evolvir
             if (!started)
                 return;
 
-            var keyboard = Keyboard.current;
+            var keyboard = PlayerInputHandler.TouchOnly ? null : Keyboard.current;
             if (keyboard?.escapeKey.wasPressedThisFrame == true)
                 hud.TogglePause();
             if (!IsRunning)
                 return;
 
             if (keyboard?.fKey.wasPressedThisFrame == true ||
-                (Mouse.current?.leftButton.wasPressedThisFrame == true &&
+                (!PlayerInputHandler.TouchOnly && Mouse.current?.leftButton.wasPressedThisFrame == true &&
                     EventSystem.current?.IsPointerOverGameObject() != true))
                 Attack();
             if (keyboard?.eKey.wasPressedThisFrame == true) Interact();
@@ -331,9 +331,13 @@ namespace Evolvir
             _ => ""
         });
 
+        internal bool DashReady => dash.Ready && Stamina >= PlayerStamina.DashCost;
+        internal bool AttackReady => Time.time >= nextAttack;
+        internal bool CanUsePatch => progress.State.patches > 0 && health.CurrentHealth < health.MaxHealth;
+
         public bool Attack()
         {
-            if (!IsRunning || Time.time < nextAttack)
+            if (!IsRunning || !AttackReady)
                 return false;
 
             combo = Time.time > comboExpires ? 0 : (combo + 1) % 3;
@@ -366,17 +370,19 @@ namespace Evolvir
             return UseAbility(mutation.ability);
         }
 
+        internal static float AbilityCost(MutationAbility ability) => ability switch
+        {
+            MutationAbility.Spit or MutationAbility.Scan => 24f,
+            MutationAbility.Surge => 34f,
+            _ => 0f
+        };
+
         public bool UseAbility(MutationAbility ability)
         {
-            if (!IsRunning || !progress.Installed.Any(mutation => mutation.ability == ability))
+            if (!IsRunning || !progress.HasAbility(ability))
                 return false;
 
-            float cost = ability switch
-            {
-                MutationAbility.Spit or MutationAbility.Scan => 24f,
-                MutationAbility.Surge => 34f,
-                _ => 0f
-            };
+            float cost = AbilityCost(ability);
             if (cost == 0f)
                 return false;
             if (!stamina.TrySpend(cost))
@@ -423,7 +429,7 @@ namespace Evolvir
 
         public bool UsePatch()
         {
-            if (!IsRunning || progress.State.patches == 0 || health.CurrentHealth >= health.MaxHealth)
+            if (!IsRunning || !CanUsePatch)
                 return false;
             progress.State.patches--;
             health.Heal(38f);

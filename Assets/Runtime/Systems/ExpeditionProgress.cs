@@ -44,6 +44,14 @@ namespace Evolvir
         }
         public IEnumerable<GenomeDefinition> Recipes => genomes.Values.Where(genome => genome.fragments > 0);
         public bool HasTraversal => State.installed.Contains(MovementMutationId);
+        public bool HasAbility(MutationAbility ability)
+        {
+            foreach (var id in State.installed)
+                if (mutations.TryGetValue(id, out var mutation) && mutation.ability == ability)
+                    return true;
+            return false;
+        }
+
         public DevelopmentPoints Development => Points(Installed);
 
         public int ComponentCount(string id) => State.components.Find(stack => stack.id == id)?.count ?? 0;

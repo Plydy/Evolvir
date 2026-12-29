@@ -19,6 +19,7 @@ public class PlayerDash : MonoBehaviour
     private Evolvir.PlayerStamina stamina;
 
     public bool IsDashing => isDashing;
+    public bool Ready => canDash && !isDashing;
 
     public void BindStamina(Evolvir.PlayerStamina source) => stamina = source;
     
@@ -71,7 +72,7 @@ public class PlayerDash : MonoBehaviour
         if (health.IsDead || !AbilityUnlocked || Time.timeScale == 0f || cameraController == null || cameraController.Pivot == null)
             return;
         
-        if (!canDash || isDashing || (stamina != null && !stamina.TryDash()))
+        if (!Ready || (stamina != null && !stamina.TryDash()))
             return;
         
         StartCoroutine(DashRoutine());
